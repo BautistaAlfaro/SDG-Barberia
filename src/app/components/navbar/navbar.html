@@ -1,0 +1,125 @@
+<!-- 
+## **Navbar Público (sin autenticación):**
+- **Inicio** - Página principal
+- **Servicios** - Lista de servicios (cortes, coloración, tratamientos, etc.)
+- **Reservar Turno** - Formulario de reserva
+- **Galería** - Fotos de trabajos realizados
+- **Nosotros** - Información del salón y equipo
+- **Contacto** - Ubicación, teléfono, horarios
+- **Iniciar Sesión** / **Registrarse** - Botones de acceso
+
+## **Navbar para Clientes (autenticados):**
+- **Inicio**
+- **Servicios**
+- **Reservar Turno**
+- **Mis Turnos** - Ver/cancelar reservas
+- **Mi Perfil** - Datos personales, historial
+- **Cerrar Sesión**
+## **Navbar para Peluqueros (autenticados):**
+- **Inicio**
+- **Mi Agenda** - Turnos del día/semana
+- **Mis Clientes** - Lista de clientes atendidos
+- **Servicios** - Servicios que ofrece
+- **Perfil**
+- **Cerrar Sesión**
+## **Navbar para Dueño/Admin (autenticados):**
+- **Dashboard** - Estadísticas generales
+- **Gestión de Turnos** - Ver todos los turnos
+- **Personal** - Gestionar peluqueros
+- **Servicios** - CRUD de servicios y precios
+- **Clientes** - Base de datos de clientes
+- **Reportes** - Ingresos, estadísticas
+- **Configuración**
+- **Cerrar Sesión**
+ -->
+
+<nav class="bella-navbar">
+  <div class="bella-navbar-container">
+    <!-- Logo y nombre del restaurante -->
+    <div class="bella-navbar-brand">
+      <a routerLink="/" class="bella-brand-link" (click)="closeMenu()">
+        <div class="bella-logo-container">
+          <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="bella-logo-icon">
+            <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"></path>
+            <path d="M7 2v20"></path>
+            <path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"></path>
+          </svg>
+          <span class="bella-brand-name">Bella Hair</span>
+        </div>
+      </a>
+    </div>
+
+    <!-- Menú de navegación -->
+    <div class="bella-navbar-menu" [class.active]="isMenuOpen">
+      <ul class="bella-navbar-nav">
+        
+        <li class="bella-nav-item">
+          <a routerLink="/carta" routerLinkActive="active" class="bella-nav-link" (click)="closeMenu()">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+            </svg>
+            Servicios
+          </a>
+        </li>
+        <li class="bella-nav-item">
+          <a routerLink="/reserva" routerLinkActive="active" class="bella-nav-link" (click)="closeMenu()">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+            Reservar Turno
+          </a>
+        </li>
+        <li class="bella-nav-item">
+          <a routerLink="/nosotros" routerLinkActive="active" class="bella-nav-link" (click)="closeMenu()">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+              <circle cx="9" cy="7" r="4"></circle>
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+            Nosotros
+          </a>
+        </li>
+        <li class="bella-nav-item">
+          <a routerLink="/faq" routerLinkActive="active" class="bella-nav-link" (click)="closeMenu()">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+              <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </svg>
+            Galería
+          </a>
+        </li>
+      </ul>
+
+      <!-- Sección de usuario -->
+      <!-- Removed all @if blocks that checked authService.isAuthenticated() -->
+      <!-- Now only showing login/register buttons since there's no auth -->
+      <div class="bella-navbar-user">
+        <div class="bella-auth-buttons">
+          <a routerLink="/login" class="bella-nav-link bella-login-btn" (click)="closeMenu()">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
+              <polyline points="10,17 15,12 10,7"></polyline>
+              <line x1="15" y1="12" x2="3" y2="12"></line>
+            </svg>
+            Iniciar Sesión
+          </a>
+          <a routerLink="/register" class="bella-nav-link bella-register-btn" (click)="closeMenu()">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+              <circle cx="9" cy="7" r="4"></circle>
+              <line x1="19" y1="8" x2="19" y2="14"></line>
+              <line x1="22" y1="11" x2="16" y2="11"></line>
+            </svg>
+            Registrarse
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>
