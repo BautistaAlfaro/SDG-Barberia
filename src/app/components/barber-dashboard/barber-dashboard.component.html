@@ -1,0 +1,282 @@
+<div class="barber-dashboard">
+   Header 
+  <header class="dashboard-header">
+    <div class="header-content">
+      <div class="header-left">
+        <div class="logo">
+          <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M6 3h12l4 6-10 13L2 9Z"/>
+            <path d="M11 3 8 9l4 13 4-13-3-6"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Bella Hair</h1>
+          <p>Bienvenido, {{ barberName }}</p>
+        </div>
+      </div>
+      <button class="logout-btn" (click)="logout()">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+          <polyline points="16 17 21 12 16 7"/>
+          <line x1="21" y1="12" x2="9" y2="12"/>
+        </svg>
+        Cerrar Sesión
+      </button>
+    </div>
+  </header>
+
+   Navigation Tabs 
+  <nav class="nav-tabs">
+    <button 
+      [class.active]="activeView === 'today'" 
+      (click)="setActiveView('today')"
+    >
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"/>
+        <polyline points="12 6 12 12 16 14"/>
+      </svg>
+      Hoy
+    </button>
+    <button 
+      [class.active]="activeView === 'week'" 
+      (click)="setActiveView('week')"
+    >
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+        <line x1="16" y1="2" x2="16" y2="6"/>
+        <line x1="8" y1="2" x2="8" y2="6"/>
+        <line x1="3" y1="10" x2="21" y2="10"/>
+      </svg>
+      Semana
+    </button>
+    <button 
+      [class.active]="activeView === 'profile'" 
+      (click)="setActiveView('profile')"
+    >
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+        <circle cx="12" cy="7" r="4"/>
+      </svg>
+      Perfil
+    </button>
+  </nav>
+
+   Main Content 
+  <main class="main-content">
+     Today View 
+    <div *ngIf="activeView === 'today'" class="content-section">
+       Stats Cards 
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+              <line x1="16" y1="2" x2="16" y2="6"/>
+              <line x1="8" y1="2" x2="8" y2="6"/>
+              <line x1="3" y1="10" x2="21" y2="10"/>
+            </svg>
+          </div>
+          <div class="stat-info">
+            <p class="stat-label">Citas Hoy</p>
+            <p class="stat-value">{{ stats.todayAppointments }}</p>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+            </svg>
+          </div>
+          <div class="stat-info">
+            <p class="stat-label">Completadas</p>
+            <p class="stat-value">{{ stats.completedToday }}</p>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="12" y1="1" x2="12" y2="23"/>
+              <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+            </svg>
+          </div>
+          <div class="stat-info">
+            <p class="stat-label">Ingresos Hoy</p>
+            <p class="stat-value">{{ formatPrice(stats.todayRevenue) }}</p>
+          </div>
+        </div>
+      </div>
+
+       Next Appointment 
+      <div *ngIf="getNextAppointment()" class="next-appointment">
+        <h2>Próxima Cita</h2>
+        <div class="next-apt-card">
+          <div class="next-apt-time">
+            <div class="time-badge">{{ getNextAppointment()!.time }}</div>
+            <p class="time-until">{{ getTimeUntilAppointment(getNextAppointment()!.time) }}</p>
+          </div>
+          <div class="next-apt-details">
+            <h3>{{ getNextAppointment()!.clientName }}</h3>
+            <p class="service">{{ getNextAppointment()!.service }}</p>
+            <div class="apt-meta">
+              <span>
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="10"/>
+                  <polyline points="12 6 12 12 16 14"/>
+                </svg>
+                {{ getNextAppointment()!.duration }} min
+              </span>
+              <span>
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+                </svg>
+                {{ getNextAppointment()!.clientPhone }}
+              </span>
+            </div>
+          </div>
+          <div class="next-apt-actions">
+            <button class="btn-complete" (click)="updateAppointmentStatus(getNextAppointment()!.id, 'completed')">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="20 6 9 17 4 12"/>
+              </svg>
+              Completar
+            </button>
+          </div>
+        </div>
+      </div>
+
+       Today's Appointments 
+      <div class="appointments-section">
+        <h2>Agenda de Hoy</h2>
+        <div class="appointments-list">
+          <div *ngFor="let appointment of todayAppointments" class="appointment-card">
+            <div class="apt-time-badge">{{ appointment.time }}</div>
+            <div class="apt-content">
+              <div class="apt-header">
+                <h3>{{ appointment.clientName }}</h3>
+                <span [class]="getStatusClass(appointment.status)">
+                  {{ getStatusLabel(appointment.status) }}
+                </span>
+              </div>
+              <p class="apt-service">{{ appointment.service }}</p>
+              <div class="apt-details">
+                <span>
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"/>
+                    <polyline points="12 6 12 12 16 14"/>
+                  </svg>
+                  {{ appointment.duration }} min
+                </span>
+                <span>
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="12" y1="1" x2="12" y2="23"/>
+                    <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                  </svg>
+                  {{ formatPrice(appointment.price) }}
+                </span>
+                <span>
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+                  </svg>
+                  {{ appointment.clientPhone }}
+                </span>
+              </div>
+            </div>
+            <div class="apt-actions" *ngIf="appointment.status !== 'completed' && appointment.status !== 'cancelled'">
+              <button class="btn-action btn-confirm" (click)="updateAppointmentStatus(appointment.id, 'confirmed')" *ngIf="appointment.status === 'pending'">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="20 6 9 17 4 12"/>
+                </svg>
+              </button>
+              <button class="btn-action btn-complete" (click)="updateAppointmentStatus(appointment.id, 'completed')">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="20 6 9 17 4 12"/>
+                  <polyline points="20 6 9 17 4 12"/>
+                </svg>
+              </button>
+              <button class="btn-action btn-cancel" (click)="updateAppointmentStatus(appointment.id, 'cancelled')">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="18" y1="6" x2="6" y2="18"/>
+                  <line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+     Week View 
+    <div *ngIf="activeView === 'week'" class="content-section">
+      <h1>Agenda Semanal</h1>
+      <div class="week-stat">
+        <p>Total de citas esta semana: <strong>{{ stats.weekAppointments }}</strong></p>
+      </div>
+      
+      <div class="week-schedule">
+        <div *ngFor="let day of weekSchedule" class="day-schedule">
+          <div class="day-header">
+            <h3>{{ day.dayName }}</h3>
+            <p>{{ formatDate(day.date) }}</p>
+          </div>
+          <div class="day-appointments">
+            <div *ngFor="let appointment of day.appointments" class="week-appointment">
+              <div class="week-apt-time">{{ appointment.time }}</div>
+              <div class="week-apt-info">
+                <h4>{{ appointment.clientName }}</h4>
+                <p>{{ appointment.service }}</p>
+              </div>
+              <span [class]="getStatusClass(appointment.status)">
+                {{ getStatusLabel(appointment.status) }}
+              </span>
+            </div>
+            <p *ngIf="day.appointments.length === 0" class="no-appointments">Sin citas programadas</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+     Profile View 
+    <div *ngIf="activeView === 'profile'" class="content-section">
+      <h1>Mi Perfil</h1>
+      <div class="profile-card">
+        <div class="profile-avatar">
+          <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+            <circle cx="12" cy="7" r="4"/>
+          </svg>
+        </div>
+        <h2>{{ barberName }}</h2>
+        <p class="profile-role">Barbero Profesional</p>
+        
+        <div class="profile-info">
+          <div class="info-item">
+            <label>Email</label>
+            <p>carlos@bellahair.com</p>
+          </div>
+          <div class="info-item">
+            <label>Teléfono</label>
+            <p>+54 9 11 1234-5678</p>
+          </div>
+          <div class="info-item">
+            <label>Especialidad</label>
+            <p>Cortes modernos y barba</p>
+          </div>
+          <div class="info-item">
+            <label>Horario</label>
+            <p>Lunes a Sábado: 9:00 - 19:00</p>
+          </div>
+        </div>
+
+        <button class="btn-edit-profile">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+          </svg>
+          Editar Perfil
+        </button>
+      </div>
+    </div>
+  </main>
+</div>

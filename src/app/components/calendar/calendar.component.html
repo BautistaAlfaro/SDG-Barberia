@@ -1,0 +1,234 @@
+<div class="calendar-overlay">
+  <div class="calendar-modal">
+     Header 
+    <div class="calendar-header">
+      <div>
+        <h2 class="calendar-title">✂️ Reservar Cita</h2>
+        <p class="calendar-subtitle">
+          Paso {{ pasoActual }} de 4:
+          {{ pasoActual === 1 ? 'Selecciona la fecha' :
+             pasoActual === 2 ? 'Elige el horario' :
+             pasoActual === 3 ? 'Selecciona tu barbero' :
+             'Elige tu servicio' }}
+        </p>
+      </div>
+      <button class="calendar-close-btn" (click)="reiniciarReserva()">✕</button>
+    </div>
+
+    <div class="calendar-content">
+       Progress Bar 
+      <div class="progress-container">
+        <div *ngFor="let i of [1, 2, 3, 4]; let last = last" class="progress-item">
+          <div 
+            class="progress-circle"
+            [class.progress-circle-active]="i <= pasoActual"
+            [class.progress-circle-inactive]="i > pasoActual"
+          >
+            <span *ngIf="i < pasoActual">✓</span>
+            <span *ngIf="i >= pasoActual">{{ i }}</span>
+          </div>
+          <div 
+            *ngIf="!last"
+            class="progress-line"
+            [class.progress-line-active]="i < pasoActual"
+          ></div>
+        </div>
+      </div>
+
+       Step 1: Date Selection 
+      <div *ngIf="pasoActual === 1" class="calendar-step">
+        <div class="step-header">
+          <h3 class="step-title">¿Cuándo te gustaría venir?</h3>
+          <p class="step-description">Selecciona la fecha que mejor te convenga</p>
+        </div>
+        
+        <div class="calendar-widget">
+           Month Navigation 
+          <div class="month-navigation">
+            <button class="month-nav-btn" (click)="mesAnterior()">←</button>
+            <span class="month-label">
+              {{ nombresMeses[mesActual.getMonth()] }} {{ mesActual.getFullYear() }}
+            </span>
+            <button class="month-nav-btn" (click)="mesSiguiente()">→</button>
+          </div>
+
+           Day Names 
+          <div class="day-names">
+            <div *ngFor="let dia of nombresDias" class="day-name">{{ dia }}</div>
+          </div>
+
+           Calendar Grid 
+          <div class="calendar-grid">
+            <button 
+              *ngFor="let dia of diasDelMes"
+              type="button"
+              class="calendar-day"
+              [class.calendar-day-hidden]="!dia"
+              [class.calendar-day-valid]="dia && esFechaValida(dia) && !estaSeleccionada(dia)"
+              [class.calendar-day-selected]="dia && estaSeleccionada(dia)"
+              [class.calendar-day-disabled]="dia && !esFechaValida(dia)"
+              [disabled]="!dia || !esFechaValida(dia)"
+              (click)="seleccionarFecha(dia)"
+            >
+              <span *ngIf="dia">{{ dia.getDate() }}</span>
+            </button>
+          </div>
+        </div>
+
+        <div *ngIf="fechaSeleccionada" class="selected-info">
+          <p>
+            Fecha seleccionada: <strong>{{ formatearFecha(fechaSeleccionada) }}</strong>
+          </p>
+        </div>
+      </div>
+
+       Step 2: Time Selection 
+      <div *ngIf="pasoActual === 2" class="calendar-step">
+        <div class="step-header">
+          <h3 class="step-title">¿A qué hora te viene mejor?</h3>
+          <p class="step-description">{{ formatearFecha(fechaSeleccionada!) }}</p>
+        </div>
+        
+        <div class="time-grid">
+          <button 
+            *ngFor="let slot of horariosDisponibles"
+            class="time-slot"
+            [class.time-slot-available]="slot.disponible && horaSeleccionada !== slot.hora"
+            [class.time-slot-selected]="slot.disponible && horaSeleccionada === slot.hora"
+            [class.time-slot-disabled]="!slot.disponible"
+            [disabled]="!slot.disponible"
+            (click)="seleccionarHora(slot)"
+          >
+            {{ slot.hora }}
+          </button>
+        </div>
+
+        <p *ngIf="todosHorariosOcupados" class="no-slots-message">
+          No hay horarios disponibles para esta fecha. Intenta con otra fecha.
+        </p>
+      </div>
+
+       Step 3: Barber Selection 
+      <div *ngIf="pasoActual === 3" class="calendar-step">
+        <div class="step-header">
+          <h3 class="step-title">¿Con qué barbero prefieres?</h3>
+          <p class="step-description">{{ formatearFecha(fechaSeleccionada!) }} a las {{ horaSeleccionada }}</p>
+        </div>
+        
+        <div class="selection-list">
+          <div 
+            *ngFor="let barbero of barberos"
+            class="selection-card"
+            [class.selection-card-selected]="barberoSeleccionado?.id === barbero.id"
+            (click)="seleccionarBarbero(barbero)"
+          >
+            <div class="selection-card-content">
+              <div class="barber-avatar">
+                <img [src]="barbero.imagen" [alt]="barbero.nombre">
+              </div>
+              <div class="selection-card-info">
+                <h4 class="selection-card-title">{{ barbero.nombre }}</h4>
+                <p class="selection-card-subtitle">{{ barbero.especialidad }}</p>
+              </div>
+              <div 
+                *ngIf="barberoSeleccionado?.id === barbero.id"
+                class="selection-check"
+              >
+                ✓
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+       Step 4: Service Selection & Confirmation 
+      <div *ngIf="pasoActual === 4" class="calendar-step">
+        <div class="step-header">
+          <h3 class="step-title">¿Qué servicio necesitas?</h3>
+          <p class="step-description">{{ formatearFecha(fechaSeleccionada!) }} a las {{ horaSeleccionada }}</p>
+        </div>
+        
+        <div class="selection-list">
+          <div 
+            *ngFor="let servicio of servicios"
+            class="selection-card service-card"
+            [class.selection-card-selected]="servicioSeleccionado?.id === servicio.id"
+            (click)="seleccionarServicio(servicio)"
+          >
+            <div class="service-card-content">
+              <div class="service-info">
+                <h4 class="selection-card-title">{{ servicio.nombre }}</h4>
+                <p class="selection-card-subtitle">{{ servicio.descripcion }}</p>
+                <span class="service-duration">⏱️ {{ servicio.duracion }} min</span>
+              </div>
+              <div class="service-price">{{ formatearPrecio(servicio.precio) }}</div>
+            </div>
+          </div>
+        </div>
+
+         Summary 
+        <div *ngIf="servicioSeleccionado" class="booking-summary">
+          <h3 class="summary-title">Confirma tu reserva</h3>
+          
+          <div class="summary-item">
+            <span class="summary-icon">📅</span>
+            <div class="summary-info">
+              <p class="summary-label">Fecha y Hora</p>
+              <p class="summary-value">{{ formatearFecha(fechaSeleccionada!) }} a las {{ horaSeleccionada }}</p>
+            </div>
+          </div>
+
+          <div class="summary-item">
+            <span class="summary-icon">✂️</span>
+            <div class="summary-info">
+              <p class="summary-label">Servicio</p>
+              <p class="summary-value">{{ servicioSeleccionado.nombre }} - {{ servicioSeleccionado.duracion }} min</p>
+            </div>
+          </div>
+
+          <div class="summary-item">
+            <span class="summary-icon">👤</span>
+            <div class="summary-info">
+              <p class="summary-label">Barbero</p>
+              <p class="summary-value">{{ barberoSeleccionado!.nombre }}</p>
+            </div>
+          </div>
+
+          <div class="summary-total">
+            <span class="summary-total-label">Total a pagar:</span>
+            <span class="summary-total-price">{{ formatearPrecio(servicioSeleccionado.precio) }}</span>
+          </div>
+        </div>
+      </div>
+
+       Navigation Buttons 
+      <div class="calendar-actions">
+        <button 
+          *ngIf="pasoActual > 1"
+          class="btn-secondary"
+          (click)="pasoAnterior()"
+        >
+          ← Volver
+        </button>
+        
+        <button 
+          *ngIf="pasoActual < 4"
+          class="btn-primary"
+          [disabled]="!puedeAvanzar()"
+          (click)="siguientePaso()"
+        >
+          Siguiente →
+        </button>
+
+        <button 
+          *ngIf="pasoActual === 4"
+          class="btn-primary"
+          [disabled]="!puedeAvanzar()"
+          (click)="confirmarReserva()"
+        >
+          Confirmar Reserva →
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

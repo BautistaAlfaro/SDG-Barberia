@@ -1,94 +1,90 @@
 <div class="home-container">
-  <app-navbar></app-navbar>
-  
-  <section class="hero-section">
-    <div class="hero-content">
-      <h1 class="hero-title">{{ titulo }}</h1>
-      <p class="hero-subtitle">{{ subtitulo }}</p>
-      
-      <div class="acciones">
-        <button class="btn btn-primary">Reservar turno</button>
-        <button class="btn btn-secondary">Ver servicios</button>
+  <app-navbar></app-navbar> 
+
+  <section class="hero-carousel">
+    <div class="carousel-container">
+      <div class="carousel-slides">
+        <div 
+          *ngFor="let slide of slides; let i = index" 
+          class="carousel-slide"
+          [class.active]="i === currentSlide"
+          [style.background-image]="'url(' + slide.imageUrl + ')'">
+          <div class="slide-overlay"></div>
+
+          <div class="slide-content">
+            <h1 class="slide-title">{{ slide.title }}</h1>
+            <p class="slide-subtitle">{{ slide.subtitle }}</p>
+          </div>
+        </div>
       </div>
+      <button class="carousel-btn carousel-btn-prev" (click)="prevSlide()">
+        <span>‹</span>
+      </button>
+      <button class="carousel-btn carousel-btn-next" (click)="nextSlide()">
+        <span>›</span>
+      </button>
+
+       Carousel Indicators   
+      <div class="carousel-indicators">
+        <button 
+          *ngFor="let slide of slides; let i = index"
+          class="indicator"
+          [class.active]="i === currentSlide"
+          (click)="goToSlide(i)">
+        </button>
+      </div>
+    </div>
+
+    <div class="hero-cta">
+      <button class="btn-reservar" (click)="reservarTurno()">
+        <span class="btn-text">Reservar Turno Ahora</span>
+      </button>
     </div>
   </section>
 
-
-  <section class="services-section">
+  <section class="servicios-section">
     <div class="container">
       <h2 class="section-title">Nuestros Servicios</h2>
-      <p class="section-subtitle">Tratamientos profesionales para realzar tu belleza</p>
+      <p class="section-subtitle">Calidad profesional en cada detalle</p>
       
-      <div class="services-grid">
-        <div class="service-card">
-          <div class="service-icon"></div>
-          <h3>Corte y Peinado</h3>
-          <p>Cortes modernos y clásicos adaptados a tu estilo personal</p>
-          <span class="service-price">Desde $25</span>
-        </div>
-        
-        <div class="service-card">
-          <div class="service-icon"></div>
-          <h3>Coloración</h3>
-          <p>Tintes, mechas y balayage con productos de alta calidad</p>
-          <span class="service-price">Desde $60</span>
-        </div>
-        
-        <div class="service-card">
-          <div class="service-icon"></div>
-          <h3>Tratamientos</h3>
-          <p>Hidratación profunda y reparación capilar</p>
-          <span class="service-price">Desde $40</span>
-        </div>
-        
-        <div class="service-card">
-          <div class="service-icon"></div>
-          <h3>Manicura & Pedicura</h3>
-          <p>Cuidado completo de manos y pies</p>
-          <span class="service-price">Desde $30</span>
+      <div class="servicios-grid">
+        <div *ngFor="let servicio of serviciosDestacados" class="servicio-card">
+          <h3 class="servicio-nombre">{{ servicio.nombre }}</h3>
+          <p class="servicio-descripcion">{{ servicio.descripcion }}</p>
+          <div class="servicio-precio">${{ servicio.precio }}</div>
+          <button class="btn-servicio" (click)="reservarTurno()">Reservar</button>
         </div>
       </div>
     </div>
   </section>
 
-
-  <section class="features-section">
+  <section class="testimonios-section">
     <div class="container">
-      <h2 class="section-title">¿Por qué elegirnos?</h2>
+      <h2 class="section-title">Lo Que Dicen Nuestros Clientes</h2>
       
-      <div class="features-grid">
-        <div class="feature-item">
-          <div class="feature-icon">👥</div>
-          <h3>Profesionales Expertos</h3>
-          <p>Equipo capacitado con años de experiencia</p>
-        </div>
-        
-        <div class="feature-item">
-          <div class="feature-icon"></div>
-          <h3>Reserva Online</h3>
-          <p>Sistema de turnos fácil y rápido</p>
-        </div>
-        
-        <div class="feature-item">
-          <div class="feature-icon"></div>
-          <h3>Productos Premium</h3>
-          <p>Usamos las mejores marcas del mercado</p>
-        </div>
-        
-        <div class="feature-item">
-          <div class="feature-icon"></div>
-          <h3>Múltiples Pagos</h3>
-          <p>Aceptamos efectivo, tarjetas y transferencias</p>
+      <div class="testimonios-grid">
+        <div *ngFor="let testimonio of testimonios" class="testimonio-card">
+
+          <div class="testimonio-rating">
+            <span *ngFor="let star of getStars(testimonio.rating)">{{ star }}</span>
+          </div>
+          <p class="testimonio-comentario">"{{ testimonio.comentario }}"</p>
+          <p class="testimonio-nombre">{{ testimonio.nombre }}</p>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="cta-section">
+ 
+  <section class="cta-final">
     <div class="container">
-      <h2>¿Listo para tu transformación?</h2>
-      <p>Reserva tu turno ahora y descubre la diferencia</p>
-      <button class="btn btn-primary btn-large">Reservar ahora</button>
+      <div class="cta-content">
+        <h2 class="cta-title">¿Listo para tu Transformación?</h2>
+        <p class="cta-subtitle">Agenda tu cita en menos de 2 minutos</p>
+        <button class="btn-cta-final" (click)="reservarTurno()">
+          Reservar Mi Turno
+        </button>
+      </div>
     </div>
   </section>
 </div>
